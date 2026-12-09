@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CalorieLens — Unit &amp; Integration Test Suite</title>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <style>
+    :root {
+      --tr-bg: var(--bg-page, #FAF8F5);
+      --tr-card: var(--bg-card, #FFFFFF);
+      --tr-subtle: var(--bg-subtle, #F3EFE9);
+      --tr-border: var(--border-subtle, #E8E1D7);
+      --tr-text: var(--text-primary, #1F2421);
+      --tr-muted: var(--text-secondary, #5C6760);
+      --tr-pass: var(--accent-primary, #2D6A4F);
+      --tr-pass-soft: var(--accent-soft, #E8F3EE);
+      --tr-fail: var(--accent-danger, #C84B31);
+      --tr-fail-soft: var(--accent-danger-soft, #FCECE8);
+      --tr-warn: var(--accent-warn, #D99B26);
+      --tr-warn-soft: var(--accent-warn-soft, #FDF5E4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 20px 56px;
+      background-color: var(--tr-bg);
+      color: var(--tr-text);
+      font-family: var(--font-body, 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--font-heading, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif);
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      color: var(--tr-muted);
+      font-size: 0.92rem;
+    }
+
+    .rerun-btn {
+      appearance: none;
+      border: 1px solid var(--tr-border);
+      background: var(--tr-card);
+      color: var(--tr-text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm, 0 1px 3px rgba(31, 36, 33, 0.06));
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .rerun-btn:hover {
+      background: var(--tr-subtle);
+    }
+
+    #test-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      border-radius: 14px;
+      background: var(--tr-card);
+      border: 1px solid var(--tr-border);
+      box-shadow: var(--shadow-sm, 0 1px 3px rgba(31, 36, 33, 0.06));
+    }
+
+    #test-summary.is-running {
+      background: var(--tr-warn-soft);
+      border-color: rgba(217, 155, 38, 0.35);
+    }
+
+    #test-summary.is-pass {
+      background: var(--tr-pass-soft);
+      border-color: rgba(45, 106, 79, 0.35);
+    }
+
+    #test-summary.is-fail {
+      background: var(--tr-fail-soft);
+      border-color: rgba(200, 75, 49, 0.4);
+    }
+
+    .summary-status {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .summary-meta {
+      font-size: 0.88rem;
+      color: var(--tr-muted);
+      margin-top: 2px;
+    }
+
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--tr-card);
+      border: 1px solid var(--tr-border);
+    }
+
+    .pill-pass {
+      color: var(--tr-pass);
+    }
+
+    .pill-fail {
+      color: var(--tr-fail);
+    }
+
+    .suite-card {
+      background: var(--tr-card);
+      border: 1px solid var(--tr-border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm, 0 1px 3px rgba(31, 36, 33, 0.06));
+    }
+
+    .suite-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--tr-subtle);
+      border-bottom: 1px solid var(--tr-border);
+    }
+
+    .suite-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .suite-count {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--tr-muted);
+    }
+
+    .test-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .test-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--tr-border);
+      font-size: 0.9rem;
+    }
+
+    .test-row:last-child {
+      border-bottom: none;
+    }
+
+    .test-badge {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .test-row.pass .test-badge {
+      background: var(--tr-pass-soft);
+      color: var(--tr-pass);
+    }
+
+    .test-row.fail .test-badge {
+      background: var(--tr-fail-soft);
+      color: var(--tr-fail);
+    }
+
+    .test-body {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .test-title {
+      font-weight: 500;
+    }
+
+    .test-error {
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--tr-fail-soft);
+      color: var(--tr-fail);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">CalorieLens Test Suite</h1>
+        <p class="page-subtitle">Zero-dependency unit &amp; integration checks for FoodDB, Nutrition, Store, Vision, and Charts.</p>
+      </div>
+      <button type="button" id="rerun-btn" class="rerun-btn">Re-run Tests</button>
+    </header>
+
+    <section id="test-summary" class="is-running" aria-live="polite">
+      <div>
+        <div class="summary-status">Running tests...</div>
+        <div class="summary-meta">Executing assertions across 5 core modules</div>
+      </div>
+      <div class="summary-pills">
+        <span class="pill">Total: 0</span>
+        <span class="pill pill-pass">Passed: 0</span>
+        <span class="pill pill-fail">Failed: 0</span>
+      </div>
+    </section>
+
+    <main id="test-results" aria-label="Test suite results"></main>
+  </div>
+
+  <script src="../js/food-db.js"></script>
+  <script src="../js/nutrition.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/vision.js"></script>
+  <script src="../js/charts.js"></script>
+
+  <script>
+    (function (global) {
+      'use strict';
+
+      var suites = [];
+      var currentSuite = null;
+
+      function describe(name, fn) {
+        currentSuite = { name: name, tests: [] };
+        suites.push(currentSuite);
+        fn();
+        currentSuite = null;
+      }
+
+      function it(name, fn) {
+        if (!currentSuite) {
+          throw new Error('it() must be called inside describe()');
+        }
+        currentSuite.tests.push({ name: name, fn: fn });
+      }
+
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message || 'Assertion failed');
+        }
+      }
+
+      function assertEqual(actual, expected, message) {
+        if (actual !== expected) {
+          throw new Error((message ? message + ' — ' : '') + 'Expected ' + JSON.stringify(expected) + ', got ' + JSON.stringify(actual));
+        }
+      }
+
+      function assertClose(actual, expected, tolerance, message) {
+        var tol = typeof tolerance === 'number' ? tolerance : 0.001;
+        if (typeof actual !== 'number' || !Number.isFinite(actual) || Math.abs(actual - expected) > tol) {
+          throw new Error((message ? message + ' — ' : '') + 'Expected ~' + expected + ' (±' + tol + '), got ' + actual);
+        }
+      }
+
+      function assertThrows(fn, expectedSubstring, message) {
+        var threw = false;
+        var errMsg = '';
+        try {
+          fn();
+        } catch (err) {
+          threw = true;
+          errMsg = err && err.message ? err.message : String(err);
+        }
+        if (!threw) {
+          throw new Error((message ? message + ' — ' : '') + 'Expected function to throw, but it did not');
+        }
+        if (expectedSubstring && errMsg.toLowerCase().indexOf(expectedSubstring.toLowerCase()) === -1) {
+          throw new Error((message ? message + ' — ' : '') + 'Expected error containing "' + expectedSubstring + '", got "' + errMsg + '"');
+        }
+      }
+
+      function assertMatches(str, regex, message) {
+        if (typeof str !== 'string' || !regex.test(str)) {
+          throw new Error((message ? message + ' — ' : '') + 'Expected string matching ' + regex + ', got ' + JSON.stringify(str));
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 1. FoodDB Tests
+      // -----------------------------------------------------------------------
+      describe('FoodDB', function () {
+        var FoodDB = global.CalorieLens.FoodDB;
+
+        it('has at least 100 food items', function () {
+          assert(FoodDB && Array.isArray(FoodDB.ITEMS), 'FoodDB.ITEMS should be an array');
+          assert(FoodDB.ITEMS.length >= 100, 'Expected >= 100 items, got ' + FoodDB.ITEMS.length);
+        });
+
+        it('every item has valid string id, name, category and non-negative finite nutrition fields', function () {
+          var numericFields = ['grams', 'calories', 'protein', 'carbs', 'fat', 'fiber'];
+          var seenIds = Object.create(null);
+
+          for (var i = 0; i < FoodDB.ITEMS.length; i++) {
+            var item = FoodDB.ITEMS[i];
+            assert(typeof item.id === 'string' && item.id.trim().length > 0, 'Item #' + i + ' missing valid id');
+            assert(!seenIds[item.id], 'Duplicate FoodDB id: ' + item.id);
+            seenIds[item.id] = true;
+
+            assert(typeof item.name === 'string' && item.name.trim().length > 0, item.id + ' missing valid name');
+            assert(typeof item.category === 'string' && item.category.trim().length > 0, item.id + ' missing valid category');
+
+            for (var f = 0; f < numericFields.length; f++) {
+              var key = numericFields[f];
+              var val = item[key];
+              assert(typeof val === 'number' && Number.isFinite(val) && val >= 0,
+                item.id + '.' + key + ' must be non-negative finite number, got ' + val);
+            }
+          }
+        });
+
+        it('search("salmon") and search("tempe") return matching items', function () {
+          var salmonHits = FoodDB.search('salmon');
+          assert(Array.isArray(salmonHits) && salmonHits.length > 0, 'search("salmon") should return matches');
+          assert(salmonHits.some(function (it) { return it.name.toLowerCase().indexOf('salmon') !== -1; }),
+            'search("salmon") results should include salmon');
+
+          var tempeHits = FoodDB.search('tempe');
+          assert(Array.isArray(tempeHits) && tempeHits.length > 0, 'search("tempe") should return matches');
+          assert(tempeHits.some(function (it) { return it.name.toLowerCase().indexOf('tempe') !== -1; }),
+            'search("tempe") results should include tempe');
+        });
+
+        it('SAMPLE_MEALS has 4 entries with valid imageDataUrl and non-empty analysis items', function () {
+          assert(Array.isArray(FoodDB.SAMPLE_MEALS), 'SAMPLE_MEALS should be an array');
+          assertEqual(FoodDB.SAMPLE_MEALS.length, 4, 'SAMPLE_MEALS.length');
+
+          for (var i = 0; i < FoodDB.SAMPLE_MEALS.length; i++) {
+            var meal = FoodDB.SAMPLE_MEALS[i];
+            assert(typeof meal.imageDataUrl === 'string' && meal.imageDataUrl.indexOf('data:image/') === 0,
+              'Sample meal ' + meal.id + ' must have data:image/ URI');
+            assert(meal.analysis && Array.isArray(meal.analysis.items) && meal.analysis.items.length > 0,
+              'Sample meal ' + meal.id + ' must have analysis.items.length > 0');
+          }
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Nutrition Tests
+      // -----------------------------------------------------------------------
+      describe('Nutrition', function () {
+        var N = global.CalorieLens.Nutrition;
+
+        it('calculateBMR computes Mifflin-St Jeor accurately for male and female', function () {
+          var maleBmr = N.calculateBMR({ sex: 'male', weightKg: 76, heightCm: 172, age: 28 });
+          assertEqual(maleBmr, 1700, 'Male BMR (10*76 + 6.25*172 - 5*28 + 5)');
+
+          var femaleBmr = N.calculateBMR({ sex: 'female', weightKg: 60, heightCm: 165, age: 30 });
+          assertEqual(femaleBmr, 1320, 'Female BMR (10*60 + 6.25*165 - 5*30 - 161 = 1320.25 -> 1320)');
+        });
+
+        it('calculateTDEE applies moderate activity multiplier (1.55)', function () {
+          var tdee = N.calculateTDEE({
+            sex: 'male',
+            weightKg: 76,
+            heightCm: 172,
+            age: 28,
+            activity: 'moderate'
+          });
+          assertEqual(tdee, 2635, 'TDEE = round(1700 * 1.55)');
+        });
+
+        it('calculateTargets enforces safe calorie floor clamping (1500 male / 1200 female)', function () {
+          var maleClamped = N.calculateTargets({
+            sex: 'male',
+            weightKg: 50,
+            heightCm: 160,
+            age: 50,
+            activity: 'sedentary',
+            goal: 'lose_aggressive'
+          });
+          assertEqual(maleClamped.targetCalories, 1500, 'Male safe floor');
+          assertEqual(maleClamped.minSafeCalories, 1500, 'Male minSafeCalories');
+          assertEqual(maleClamped.isClamped, true, 'Male isClamped');
+
+          var femaleClamped = N.calculateTargets({
+            sex: 'female',
+            weightKg: 48,
+            heightCm: 155,
+            age: 45,
+            activity: 'sedentary',
+            goal: 'lose_aggressive'
+          });
+          assertEqual(femaleClamped.targetCalories, 1200, 'Female safe floor');
+          assertEqual(femaleClamped.minSafeCalories, 1200, 'Female minSafeCalories');
+          assertEqual(femaleClamped.isClamped, true, 'Female isClamped');
+        });
+
+        it('calculateTargets computes macro grams, fiber, water, weeklyRateKg, and estimatedWeeksToGoal', function () {
+          var targets = N.calculateTargets({
+            sex: 'male',
+            weightKg: 76,
+            targetWeightKg: 68,
+            heightCm: 172,
+            age: 28,
+            activity: 'moderate',
+            goal: 'lose_moderate',
+            macroPreset: 'high_protein'
+          });
+          assertEqual(targets.bmr, 1700, 'bmr');
+          assertEqual(targets.tdee, 2635, 'tdee');
+          assertEqual(targets.targetCalories, 2135, 'targetCalories');
+          assertEqual(targets.isClamped, false, 'isClamped');
+          assertEqual(targets.proteinG, 187, 'proteinG (2135 * 0.35 / 4)');
+          assertEqual(targets.carbsG, 187, 'carbsG (2135 * 0.35 / 4)');
+          assertEqual(targets.fatG, 71, 'fatG (2135 * 0.30 / 9)');
+          assertEqual(targets.fiberG, 30, 'fiberG');
+          assertEqual(targets.waterMl, 2660, 'waterMl (76 * 35)');
+          assertEqual(targets.weeklyRateKg, -0.45, 'weeklyRateKg');
+          assertEqual(targets.estimatedWeeksToGoal, 18, 'estimatedWeeksToGoal');
+        });
+
+        it('scaleItem scales without drift across repeated multipliers (1.5 -> 0.5 -> 2.0 -> 1.0)', function () {
+          var original = {
+            name: 'Grilled Salmon Fillet',
+            grams: 150,
+            calories: 312,
+            protein: 30,
+            carbs: 0,
+            fat: 20.4,
+            fiber: 1.5
+          };
+
+          var s1 = N.scaleItem(original, 1.5);
+          assertEqual(s1.grams, 225, '1.5x grams');
+          assertEqual(s1.calories, 468, '1.5x calories');
+          assertEqual(s1.protein, 45, '1.5x protein');
+          assertEqual(s1.fat, 30.6, '1.5x fat');
+
+          var s2 = N.scaleItem(s1, 0.5);
+          assertEqual(s2.grams, 75, '0.5x grams');
+          assertEqual(s2.calories, 156, '0.5x calories');
+
+          var s3 = N.scaleItem(s2, 2.0);
+          assertEqual(s3.grams, 300, '2.0x grams');
+          assertEqual(s3.calories, 624, '2.0x calories');
+
+          var s4 = N.scaleItem(s3, 1.0);
+          assertEqual(s4.grams, original.grams, '1.0x returns exact grams');
+          assertEqual(s4.calories, original.calories, '1.0x returns exact calories');
+          assertEqual(s4.protein, original.protein, '1.0x returns exact protein');
+          assertEqual(s4.carbs, original.carbs, '1.0x returns exact carbs');
+          assertEqual(s4.fat, original.fat, '1.0x returns exact fat');
+          assertEqual(s4.fiber, original.fiber, '1.0x returns exact fiber');
+          assertEqual(s4.multiplier, 1, 'multiplier reset to 1');
+        });
+
+        it('sumItems and sumMeals accurately aggregate nutrition totals', function () {
+          var itemsSum = N.sumItems([
+            { calories: 250, protein: 30.2, carbs: 10.5, fat: 8.1, fiber: 2.3 },
+            { calories: 180, protein: 12.4, carbs: 22.3, fat: 4.2, fiber: 3.1 }
+          ]);
+          assertEqual(itemsSum.calories, 430, 'sumItems calories');
+          assertEqual(itemsSum.protein, 42.6, 'sumItems protein');
+          assertEqual(itemsSum.carbs, 32.8, 'sumItems carbs');
+          assertEqual(itemsSum.fat, 12.3, 'sumItems fat');
+          assertEqual(itemsSum.fiber, 5.4, 'sumItems fiber');
+
+          var emptySum = N.sumItems([]);
+          assertEqual(emptySum.calories, 0, 'empty sumItems calories');
+
+          var mealsSum = N.sumMeals([
+            { items: [{ calories: 300, protein: 25, carbs: 30, fat: 9, fiber: 4 }] },
+            { items: [], totals: { calories: 200, protein: 10, carbs: 20, fat: 8, fiber: 2 } }
+          ]);
+          assertEqual(mealsSum.calories, 500, 'sumMeals calories');
+          assertEqual(mealsSum.protein, 35, 'sumMeals protein');
+          assertEqual(mealsSum.carbs, 50, 'sumMeals carbs');
+          assertEqual(mealsSum.fat, 17, 'sumMeals fat');
+          assertEqual(mealsSum.fiber, 6, 'sumMeals fiber');
+        });
+
+        it('getMacroPercentages sums to 100 on non-zero macros and returns all 0 on zero', function () {
+          var pct = N.getMacroPercentages({ protein: 30, carbs: 40, fat: 15 });
+          assertEqual(pct.proteinPct + pct.carbsPct + pct.fatPct, 100, 'percentages must sum to 100');
+          assert(pct.proteinPct > 0 && pct.carbsPct > 0 && pct.fatPct > 0, 'all percentages should be positive');
+
+          var roundingEdge = N.getMacroPercentages({ protein: 10, carbs: 10, fat: 10 });
+          assertEqual(roundingEdge.proteinPct + roundingEdge.carbsPct + roundingEdge.fatPct, 100, 'edge case sums to 100');
+
+          var zero = N.getMacroPercentages({ protein: 0, carbs: 0, fat: 0 });
+          assertEqual(zero.proteinPct, 0, 'zero proteinPct');
+          assertEqual(zero.carbsPct, 0, 'zero carbsPct');
+          assertEqual(zero.fatPct, 0, 'zero fatPct');
+        });
+
+        it('getDateKey and shiftDateKey handle local YYYY-MM-DD dates reliably', function () {
+          var lateNightLocal = new Date(2026, 2, 15, 23, 55, 0);
+          var key = N.getDateKey(lateNightLocal);
+          assertMatches(key, /^\d{4}-\d{2}-\d{2}$/, 'dateKey format');
+          assertEqual(key, '2026-03-15', 'local date should not shift due to UTC');
+
+          assertEqual(N.shiftDateKey('2026-03-01', -1), '2026-02-28', 'shift -1 day across month');
+          assertEqual(N.shiftDateKey('2026-02-28', 1), '2026-03-01', 'shift +1 day across month');
+          assertEqual(N.shiftDateKey('2026-12-31', 1), '2027-01-01', 'shift +1 day across year');
+        });
+
+        it('getDefaultMealSlot maps hours to breakfast, lunch, snack, dinner', function () {
+          assertEqual(N.getDefaultMealSlot(new Date(2026, 4, 15, 8, 30)), 'breakfast', '08:30');
+          assertEqual(N.getDefaultMealSlot(new Date(2026, 4, 15, 12, 30)), 'lunch', '12:30');
+          assertEqual(N.getDefaultMealSlot(new Date(2026, 4, 15, 16, 15)), 'snack', '16:15');
+          assertEqual(N.getDefaultMealSlot(new Date(2026, 4, 15, 20, 0)), 'dinner', '20:00');
+        });
+
+        it('computeStats returns 14-day series, streak, daysOnTrack, averages, and totalMeals', function () {
+          var today = '2026-05-15';
+          var meals = [
+            { dateKey: '2026-05-15', items: [{ calories: 1200, protein: 80, carbs: 100, fat: 40 }] },
+            { dateKey: '2026-05-15', items: [{ calories: 800, protein: 60, carbs: 80, fat: 25 }] },
+            { dateKey: '2026-05-14', items: [{ calories: 1950, protein: 130, carbs: 180, fat: 60 }] },
+            { dateKey: '2026-05-13', items: [{ calories: 2100, protein: 140, carbs: 200, fat: 65 }] },
+            { dateKey: '2026-05-10', items: [{ calories: 1200, protein: 70, carbs: 130, fat: 40 }] }
+          ];
+
+          var stats = N.computeStats(meals, 2000, today);
+          assertEqual(stats.dailySeries14.length, 14, 'dailySeries14.length');
+          assertEqual(stats.dailySeries14[13].date, today, 'last entry is todayKey');
+          assertEqual(stats.dailySeries14[13].calories, 2000, 'today total calories');
+          assertEqual(stats.currentStreak, 3, '3-day consecutive streak ending today');
+          assertEqual(stats.daysOnTrack, 3, '3 days within ±15% of 2000');
+          assertEqual(stats.avgCalories, 1813, 'average calories across 4 logged days');
+          assertEqual(stats.avgProtein, 120, 'average protein across 4 logged days');
+          assertEqual(stats.totalMeals, 5, 'totalMeals count');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 3. Store Tests (with localStorage backup & restore)
+      // -----------------------------------------------------------------------
+      describe('Store', function () {
+        var Store = global.CalorieLens.Store;
+
+        it('loads default state cleanly when localStorage is empty', function () {
+          global.localStorage.removeItem(Store.STORAGE_KEY);
+          var state = Store.load();
+          assertEqual(state.version, 1, 'state.version');
+          assertEqual(state.theme, 'light', 'default theme');
+          assertEqual(state.meals.length, 0, 'default meals empty');
+          assertEqual(state.weights.length, 0, 'default weights empty');
+          assertEqual(state.profile.sex, 'male', 'default profile sex');
+        });
+
+        it('supports addMeal, getMealsByDate, updateMeal, duplicateMealToDate, and deleteMeal', function () {
+          Store.resetAll();
+
+          var added = Store.addMeal({
+            dateKey: '2026-05-15',
+            slot: 'lunch',
+            mealName: 'Chicken Rice Bowl',
+            source: 'manual',
+            items: [
+              { name: 'Grilled Chicken Breast', portion: '150 g', grams: 150, calories: 248, protein: 46.5, carbs: 0, fat: 5.4, fiber: 0 },
+              { name: 'White Rice', portion: '158 g', grams: 158, calories: 205, protein: 4.3, carbs: 44.5, fat: 0.4, fiber: 0.6 }
+            ]
+          });
+
+          assert(typeof added.id === 'string' && added.id.length > 0, 'added meal has id');
+          assertEqual(added.totals.calories, 453, 'added meal totals computed');
+
+          var dayMeals = Store.getMealsByDate('2026-05-15');
+          assertEqual(dayMeals.length, 1, 'getMealsByDate returns 1 meal');
+          assertEqual(dayMeals[0].id, added.id, 'getMealsByDate id match');
+
+          var updated = Store.updateMeal(added.id, {
+            mealName: 'Chicken Rice Bowl (Extra)',
+            items: [
+              { name: 'Grilled Chicken Breast', portion: '200 g', grams: 200, calories: 330, protein: 62, carbs: 0, fat: 7.2, fiber: 0 }
+            ]
+          });
+          assert(updated !== null, 'updateMeal should return updated meal');
+          assertEqual(updated.mealName, 'Chicken Rice Bowl (Extra)', 'updated mealName');
+          assertEqual(updated.totals.calories, 330, 'recomputed totals after updateMeal');
+
+          var duplicated = Store.duplicateMealToDate(added.id, '2026-05-16');
+          assert(duplicated !== null && duplicated.id !== added.id, 'duplicateMealToDate creates new meal id');
+          assertEqual(duplicated.dateKey, '2026-05-16', 'duplicated dateKey');
+          assertEqual(Store.getMealsByDate('2026-05-16').length, 1, 'target date has duplicated meal');
+
+          assertEqual(Store.deleteMeal(added.id), true, 'deleteMeal returns true');
+          assertEqual(Store.getMealsByDate('2026-05-15').length, 0, 'original date now empty');
+          assertEqual(Store.deleteMeal('missing-id'), false, 'deleteMeal returns false for missing id');
+        });
+
+        it('supports addWater and getWater with clamping at 0', function () {
+          Store.resetAll();
+          var d = '2026-05-15';
+          assertEqual(Store.getWater(d), 0, 'initial water is 0');
+          assertEqual(Store.addWater(d, 250), 250, 'add 250 ml');
+          assertEqual(Store.addWater(d, 500), 750, 'add 500 ml');
+          assertEqual(Store.getWater(d), 750, 'getWater reflects total');
+          assertEqual(Store.addWater(d, -2000), 0, 'negative delta clamps to 0');
+          assertEqual(Store.getWater(d), 0, 'getWater after clamp is 0');
+        });
+
+        it('supports logWeight, sorted getWeights ascending by date, and deleteWeight', function () {
+          Store.resetAll();
+          Store.logWeight('2026-05-15', 74.2);
+          Store.logWeight('2026-05-10', 75.0);
+          Store.logWeight('2026-05-12', 74.6);
+          Store.logWeight('2026-05-12', 74.4); // update same date
+
+          var weights = Store.getWeights();
+          assertEqual(weights.length, 3, '3 distinct dates');
+          assertEqual(weights[0].date, '2026-05-10', 'sorted index 0');
+          assertEqual(weights[1].date, '2026-05-12', 'sorted index 1');
+          assertEqual(weights[1].weightKg, 74.4, 'same-date entry updated');
+          assertEqual(weights[2].date, '2026-05-15', 'sorted index 2');
+
+          assertEqual(Store.deleteWeight('2026-05-12'), true, 'deleteWeight returns true');
+          assertEqual(Store.getWeights().length, 2, 'weights length after delete');
+          assertEqual(Store.deleteWeight('2026-01-01'), false, 'deleteWeight returns false if absent');
+        });
+
+        it('roundtrips exportJSON / importJSON and rejects invalid JSON backups', function () {
+          Store.resetAll();
+          Store.updateProfile({ name: 'Integration Tester', weightKg: 72 });
+          Store.addMeal({
+            dateKey: '2026-05-15',
+            slot: 'breakfast',
+            mealName: 'Oatmeal Bowl',
+            items: [{ name: 'Oatmeal', grams: 234, calories: 158, protein: 5.9, carbs: 27.4, fat: 3.2, fiber: 4 }]
+          });
+          Store.addWater('2026-05-15', 600);
+          Store.logWeight('2026-05-15', 72.1);
+
+          var jsonBackup = Store.exportJSON();
+          Store.resetAll();
+          assertEqual(Store.getState().meals.length, 0, 'reset cleared meals');
+
+          var restored = Store.importJSON(jsonBackup);
+          assertEqual(restored.profile.name, 'Integration Tester', 'profile restored');
+          assertEqual(restored.meals.length, 1, 'meals restored');
+          assertEqual(restored.meals[0].mealName, 'Oatmeal Bowl', 'mealName restored');
+          assertEqual(Store.getWater('2026-05-15'), 600, 'water restored');
+          assertEqual(Store.getWeights()[0].weightKg, 72.1, 'weight restored');
+
+          assertThrows(function () { Store.importJSON('{not valid json'); }, 'Invalid JSON', 'rejects malformed JSON');
+          assertThrows(function () { Store.importJSON('{"hello":"world"}'); }, 'missing required', 'rejects unrelated JSON object');
+        });
+
+        it('exportCSV formats headers and meal rows properly (including quoted commas)', function () {
+          Store.resetAll();
+          Store.addMeal({
+            dateKey: '2026-05-15',
+            slot: 'dinner',
+            mealName: 'Salmon, Quinoa & Greens',
+            source: 'sample',
+            items: [
+              { name: 'Salmon', grams: 150, calories: 312, protein: 30, carbs: 0, fat: 20.4, fiber: 0 },
+              { name: 'Quinoa', grams: 140, calories: 168, protein: 6.1, carbs: 29.8, fat: 2.7, fiber: 3.9 }
+            ]
+          });
+
+          var csv = Store.exportCSV();
+          var lines = csv.split('\n');
+          assertEqual(lines.length, 2, 'header + 1 meal row');
+          assertEqual(lines[0], 'Date,Slot,Meal Name,Calories,Protein(g),Carbs(g),Fat(g),Fiber(g),Source', 'CSV header');
+          assertEqual(lines[1], '2026-05-15,dinner,"Salmon, Quinoa & Greens",480,36.1,29.8,23.1,3.9,sample', 'CSV row');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 4. Vision Tests
+      // -----------------------------------------------------------------------
+      describe('Vision', function () {
+        var Vision = global.CalorieLens.Vision;
+
+        it('parseAnalysisResponse parses clean JSON', function () {
+          var raw = JSON.stringify({
+            mealName: 'Boiled Eggs & Toast',
+            confidence: 'high',
+            items: [
+              { name: 'Boiled Egg', portion: '2 eggs', grams: 100, calories: 156, protein: 12.6, carbs: 1.2, fat: 10.6, fiber: 0 },
+              { name: 'Whole Wheat Bread', portion: '2 slices', grams: 64, calories: 162, protein: 7.8, carbs: 27.6, fat: 2.2, fiber: 4.4 }
+            ],
+            healthNotes: 'Balanced protein and complex carbs.',
+            warnings: []
+          });
+
+          var parsed = Vision.parseAnalysisResponse(raw);
+          assertEqual(parsed.mealName, 'Boiled Eggs & Toast', 'mealName');
+          assertEqual(parsed.confidence, 'high', 'confidence');
+          assertEqual(parsed.items.length, 2, 'items length');
+          assertEqual(parsed.totals.calories, 318, 'computed totals calories');
+          assertEqual(parsed.items[0].baseGrams, 100, 'baseGrams set for scaling');
+        });
+
+        it('parseAnalysisResponse parses ```json ... ``` markdown fences', function () {
+          var raw = '```json\n' +
+            '{\n' +
+            '  "mealName": "Nasi Putih & Ayam",\n' +
+            '  "confidence": "medium",\n' +
+            '  "items": [{ "name": "Dada Ayam Bakar", "portion": "140 g", "grams": 140, "calories": 238, "protein": 39.2, "carbs": 4.5, "fat": 6.5, "fiber": 0.2 }],\n' +
+            '  "healthNotes": "Lean protein choice.",\n' +
+            '  "warnings": []\n' +
+            '}\n' +
+            '```';
+
+          var parsed = Vision.parseAnalysisResponse(raw);
+          assertEqual(parsed.mealName, 'Nasi Putih & Ayam', 'fenced mealName');
+          assertEqual(parsed.confidence, 'medium', 'fenced confidence');
+          assertEqual(parsed.totals.calories, 238, 'fenced calories');
+        });
+
+        it('parseAnalysisResponse extracts JSON surrounded by prose text', function () {
+          var raw = 'Here is the nutrition breakdown for your meal:\n' +
+            '{ "mealName": "Greek Yogurt Bowl", "confidence": "high", "items": [ { "name": "Greek Yogurt", "grams": 170, "calories": 100, "protein": 17.3, "carbs": 6.1, "fat": 0.7, "fiber": 0 } ], "healthNotes": "High protein snack.", "warnings": [] }\n' +
+            'Let me know if you want to adjust portions!';
+
+          var parsed = Vision.parseAnalysisResponse(raw);
+          assertEqual(parsed.mealName, 'Greek Yogurt Bowl', 'prose-wrapped mealName');
+          assertEqual(parsed.items.length, 1, 'prose-wrapped item count');
+          assertEqual(parsed.totals.protein, 17.3, 'prose-wrapped protein');
+        });
+
+        it('parseAnalysisResponse throws on invalid JSON or empty items', function () {
+          assertThrows(function () {
+            Vision.parseAnalysisResponse('This is not JSON at all.');
+          }, 'valid JSON', 'rejects invalid JSON');
+
+          assertThrows(function () {
+            Vision.parseAnalysisResponse('{"mealName":"Empty Plate","confidence":"low","items":[]}');
+          }, 'No food items', 'rejects empty items array');
+        });
+
+        it('analyzeOffline with sampleMealId "sample-nasi-ayam" returns sample meal analysis', async function () {
+          var res = await Vision.analyzeOffline({ sampleMealId: 'sample-nasi-ayam' });
+          assertEqual(res.source, 'sample', 'sample source');
+          assert(res.mealName.indexOf('Nasi Merah') !== -1, 'sample mealName matches Nasi Ayam sample');
+          assertEqual(res.items.length, 4, 'sample items length');
+          assert(res.totals && res.totals.calories > 0, 'sample totals positive');
+        });
+
+        it('analyzeOffline with keyword hint "grilled salmon and broccoli" returns demo analysis', async function () {
+          var res = await Vision.analyzeOffline({ hint: 'grilled salmon and broccoli' });
+          assertEqual(res.source, 'demo', 'demo source');
+          assertEqual(res.confidence, 'low', 'demo confidence is low');
+          assert(Array.isArray(res.warnings) && res.warnings.length > 0, 'demo warnings non-empty');
+          assert(res.items.length >= 2, 'keyword hint matches multiple items');
+          var joinedNames = res.items.map(function (it) { return it.name.toLowerCase(); }).join(' | ');
+          assert(joinedNames.indexOf('salmon') !== -1, 'demo matches salmon');
+          assert(joinedNames.indexOf('broccoli') !== -1, 'demo matches broccoli');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 5. Charts Tests
+      // -----------------------------------------------------------------------
+      describe('Charts', function () {
+        var Charts = global.CalorieLens.Charts;
+
+        it('renderCalorieRing returns valid SVG for normal, 0 consumed, and >110% over-target', function () {
+          var normalSvg = Charts.renderCalorieRing({ consumed: 1400, target: 2000 });
+          assert(normalSvg.indexOf('<svg') !== -1 && normalSvg.indexOf('</svg>') !== -1, 'normal ring valid svg');
+          assert(normalSvg.indexOf('600') !== -1 && normalSvg.indexOf('kcal left') !== -1, 'normal remaining kcal');
+          assert(normalSvg.indexOf('70% of goal') !== -1, 'normal percentage');
+
+          var zeroSvg = Charts.renderCalorieRing({ consumed: 0, target: 2000 });
+          assert(zeroSvg.indexOf('<svg') !== -1 && zeroSvg.indexOf('</svg>') !== -1, 'zero ring valid svg');
+          assert(zeroSvg.indexOf('2000') !== -1 && zeroSvg.indexOf('0% of goal') !== -1, 'zero consumed ring');
+
+          var overSvg = Charts.renderCalorieRing({ consumed: 2400, target: 2000 });
+          assert(overSvg.indexOf('<svg') !== -1 && overSvg.indexOf('</svg>') !== -1, 'over ring valid svg');
+          assert(overSvg.indexOf('+400') !== -1 && overSvg.indexOf('kcal over') !== -1, 'over-target label');
+          assert(overSvg.indexOf('120% of goal') !== -1, 'over-target percentage');
+          assert(overSvg.indexOf('--accent-danger') !== -1, 'uses danger color above 110%');
+        });
+
+        it('renderCalorieTrend returns valid SVG for populated daysData and empty array', function () {
+          var populatedSvg = Charts.renderCalorieTrend({
+            target: 2000,
+            daysData: [
+              { date: '2026-05-13', label: 'May 13', calories: 1920, protein: 140, carbs: 190, fat: 62 },
+              { date: '2026-05-14', label: 'May 14', calories: 2080, protein: 150, carbs: 210, fat: 68 },
+              { date: '2026-05-15', label: 'May 15', calories: 0, protein: 0, carbs: 0, fat: 0 }
+            ]
+          });
+          assert(populatedSvg.indexOf('<svg') !== -1 && populatedSvg.indexOf('</svg>') !== -1, 'populated trend valid svg');
+          assert(populatedSvg.indexOf('Goal 2000') !== -1, 'goal line label rendered');
+          assert(populatedSvg.indexOf('May 13') !== -1, 'date label rendered');
+
+          var emptySvg = Charts.renderCalorieTrend({ target: 2000, daysData: [] });
+          assert(emptySvg.indexOf('<svg') !== -1 && emptySvg.indexOf('</svg>') !== -1, 'empty trend valid svg');
+          assert(emptySvg.indexOf('No calorie trend data yet') !== -1, 'empty state message');
+        });
+
+        it('renderMacroDonut returns valid SVG for normal macros and all-zero macros', function () {
+          var normalDonut = Charts.renderMacroDonut({ protein: 120, carbs: 180, fat: 60 });
+          assert(normalDonut.indexOf('<svg') !== -1 && normalDonut.indexOf('</svg>') !== -1, 'normal donut valid svg');
+          assert(normalDonut.indexOf('1740') !== -1, 'macro kcal total (120*4 + 180*4 + 60*9)');
+          assert(normalDonut.indexOf('macro kcal') !== -1, 'macro donut label');
+
+          var zeroDonut = Charts.renderMacroDonut({ protein: 0, carbs: 0, fat: 0 });
+          assert(zeroDonut.indexOf('<svg') !== -1 && zeroDonut.indexOf('</svg>') !== -1, 'zero donut valid svg');
+          assert(zeroDonut.indexOf('>0<') !== -1, 'zero donut shows 0');
+        });
+
+        it('renderWeightChart returns valid SVG for populated weights and empty weights', function () {
+          var populatedWeightSvg = Charts.renderWeightChart({
+            targetWeightKg: 68,
+            weights: [
+              { date: '2026-05-01', weightKg: 76.0 },
+              { date: '2026-05-08', weightKg: 75.3 },
+              { date: '2026-05-15', weightKg: 74.5 }
+            ]
+          });
+          assert(populatedWeightSvg.indexOf('<svg') !== -1 && populatedWeightSvg.indexOf('</svg>') !== -1, 'populated weight valid svg');
+          assert(populatedWeightSvg.indexOf('<path') !== -1, 'trend path rendered');
+          assert(populatedWeightSvg.indexOf('Target 68.0 kg') !== -1, 'target weight line rendered');
+
+          var emptyWeightSvg = Charts.renderWeightChart({ targetWeightKg: 68, weights: [] });
+          assert(emptyWeightSvg.indexOf('<svg') !== -1 && emptyWeightSvg.indexOf('</svg>') !== -1, 'empty weight valid svg');
+          assert(emptyWeightSvg.indexOf('No weight check-ins logged yet') !== -1, 'empty weight state message');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // Runner & DOM Renderer
+      // -----------------------------------------------------------------------
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      async function runAllTests() {
+        var summaryEl = document.getElementById('test-summary');
+        var resultsEl = document.getElementById('test-results');
+        summaryEl.className = 'is-running';
+        summaryEl.innerHTML =
+          '<div>' +
+            '<div class="summary-status">Running tests...</div>' +
+            '<div class="summary-meta">Backing up localStorage and executing assertions</div>' +
+          '</div>' +
+          '<div class="summary-pills">' +
+            '<span class="pill">Total: 0</span>' +
+            '<span class="pill pill-pass">Passed: 0</span>' +
+            '<span class="pill pill-fail">Failed: 0</span>' +
+          '</div>';
+        resultsEl.innerHTML = '';
+
+        var Store = global.CalorieLens && global.CalorieLens.Store;
+        var storageKey = Store ? Store.STORAGE_KEY : 'calorielens_v1';
+        var backedUpStorage = global.localStorage.getItem(storageKey);
+
+        var startTime = performance.now();
+        var passed = 0;
+        var failed = 0;
+        var failures = [];
+        var suiteResults = [];
+
+        try {
+          for (var s = 0; s < suites.length; s++) {
+            var suite = suites[s];
+            var suiteOut = { name: suite.name, passed: 0, failed: 0, tests: [] };
+
+            for (var t = 0; t < suite.tests.length; t++) {
+              var test = suite.tests[t];
+              try {
+                await test.fn();
+                passed += 1;
+                suiteOut.passed += 1;
+                suiteOut.tests.push({ name: test.name, ok: true, error: null });
+              } catch (err) {
+                failed += 1;
+                suiteOut.failed += 1;
+                var msg = err && err.stack ? err.stack : (err && err.message ? err.message : String(err));
+                failures.push({ suite: suite.name, test: test.name, error: err && err.message ? err.message : String(err) });
+                suiteOut.tests.push({ name: test.name, ok: false, error: msg });
+              }
+            }
+
+            suiteResults.push(suiteOut);
+          }
+        } finally {
+          if (backedUpStorage === null) {
+            global.localStorage.removeItem(storageKey);
+          } else {
+            global.localStorage.setItem(storageKey, backedUpStorage);
+          }
+          if (Store && typeof Store.load === 'function') {
+            Store.load();
+          }
+        }
+
+        var durationMs = Math.round(performance.now() - startTime);
+        var total = passed + failed;
+        var allPassed = failed === 0;
+
+        summaryEl.className = allPassed ? 'is-pass' : 'is-fail';
+        summaryEl.innerHTML =
+          '<div>' +
+            '<div class="summary-status">' + (allPassed ? 'All tests passed' : (failed + ' test' + (failed === 1 ? '' : 's') + ' failed')) + '</div>' +
+            '<div class="summary-meta">Completed ' + total + ' checks across ' + suiteResults.length + ' modules in ' + durationMs + ' ms (localStorage safely restored)</div>' +
+          '</div>' +
+          '<div class="summary-pills">' +
+            '<span class="pill">Total: ' + total + '</span>' +
+            '<span class="pill pill-pass">Passed: ' + passed + '</span>' +
+            '<span class="pill pill-fail">Failed: ' + failed + '</span>' +
+          '</div>';
+
+        var html = [];
+        for (var i = 0; i < suiteResults.length; i++) {
+          var sr = suiteResults[i];
+          var rows = [];
+          for (var j = 0; j < sr.tests.length; j++) {
+            var tr = sr.tests[j];
+            rows.push(
+              '<li class="test-row ' + (tr.ok ? 'pass' : 'fail') + '">' +
+                '<span class="test-badge">' + (tr.ok ? 'PASS' : 'FAIL') + '</span>' +
+                '<div class="test-body">' +
+                  '<div class="test-title">' + escapeHtml(tr.name) + '</div>' +
+                  (tr.ok ? '' : '<pre class="test-error">' + escapeHtml(tr.error) + '</pre>') +
+                '</div>' +
+              '</li>'
+            );
+          }
+
+          html.push(
+            '<section class="suite-card">' +
+              '<div class="suite-header">' +
+                '<h2 class="suite-name">' + escapeHtml(sr.name) + '</h2>' +
+                '<span class="suite-count">' + sr.passed + ' / ' + (sr.passed + sr.failed) + ' passed</span>' +
+              '</div>' +
+              '<ul class="test-list">' + rows.join('') + '</ul>' +
+            '</section>'
+          );
+        }
+
+        resultsEl.innerHTML = html.join('');
+        global.__TEST_RESULTS__ = {
+          passed: passed,
+          failed: failed,
+          total: total,
+          failures: failures
+        };
+      }
+
+      document.getElementById('rerun-btn').addEventListener('click', function () {
+        runAllTests();
+      });
+
+      runAllTests();
+    })(window);
+  </script>
+</body>
+</html>

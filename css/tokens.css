@@ -1,0 +1,129 @@
+/* ==========================================================================
+   CalorieLens Design System Tokens
+   Cool-Alabaster, Electric Cobalt-Periwinkle & Warm Tangerine Palette
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-page: #F4F6FB;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #EEF1F8;
+  --bg-elevated: #FFFFFF;
+  --bg-header: rgba(255, 255, 255, 0.86);
+
+  /* Borders */
+  --border-subtle: #E8ECF6;
+  --border-strong: #D4DCF0;
+
+  /* Typography Colors */
+  --text-primary: #14182B;
+  --text-secondary: #5C647E;
+  --text-muted: #8E96B0;
+  --text-inverse: #FFFFFF;
+
+  /* Brand & Semantic Accents */
+  --accent-primary: #4357F6;
+  --accent-primary-hover: #3244DC;
+  --accent-soft: #EEF1FF;
+  --hero-gradient: linear-gradient(135deg, #3D52F5 0%, #6A7BF9 56%, #94A4FF 100%);
+  --accent-coral: #F59342;
+  --accent-coral-soft: #FFF3E8;
+  --accent-orange-soft: #FFF3E8;
+  --accent-warn: #F5A623;
+  --accent-warn-soft: #FEF6E6;
+  --accent-danger: #EF4D56;
+  --accent-danger-soft: #FEECEF;
+  --accent-lime: #78B833;
+
+  /* Nutrition & Hydration Tokens */
+  --macro-carbs: #78B833;
+  --macro-carbs-soft: #F1F8E8;
+  --macro-protein: #F5A623;
+  --macro-protein-soft: #FEF6E6;
+  --macro-fat: #A78BFA;
+  --macro-fat-soft: #F4F0FF;
+  --water-blue: #3B52EC;
+  --water-soft: #EEF1FF;
+
+  /* Elevation Shadows */
+  --shadow-sm: 0 2px 8px rgba(32, 46, 102, 0.04);
+  --shadow-md: 0 12px 30px rgba(32, 46, 102, 0.06);
+  --shadow-lg: 0 20px 48px rgba(32, 46, 102, 0.14);
+  --shadow-hero: 0 16px 36px rgba(67, 87, 246, 0.26);
+
+  /* Chart & Ring Helpers */
+  --ring-track: #E8ECF6;
+  --chart-grid: #E8ECF6;
+  --backdrop-overlay: rgba(20, 24, 43, 0.45);
+
+  /* Typography */
+  --font-heading: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Radii & Motion */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+  --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Layout */
+  --container-max: 1160px;
+  --header-height: 68px;
+  --mobile-nav-height: 70px;
+}
+
+[data-theme="dark"] {
+  /* Surfaces */
+  --bg-page: #0E111B;
+  --bg-card: #161B2B;
+  --bg-subtle: #1F263B;
+  --bg-elevated: #1B2133;
+  --bg-header: rgba(14, 17, 27, 0.86);
+
+  /* Borders */
+  --border-subtle: #28314B;
+  --border-strong: #374366;
+
+  /* Typography Colors */
+  --text-primary: #F3F6FF;
+  --text-secondary: #B1B9D4;
+  --text-muted: #7C85A3;
+  --text-inverse: #FFFFFF;
+
+  /* Brand & Semantic Accents */
+  --accent-primary: #6678FF;
+  --accent-primary-hover: #7D8DFF;
+  --accent-soft: rgba(102, 120, 255, 0.16);
+  --hero-gradient: linear-gradient(135deg, #3244D8 0%, #5668F0 58%, #7787FA 100%);
+  --accent-coral: #F8A45B;
+  --accent-coral-soft: rgba(248, 164, 91, 0.16);
+  --accent-orange-soft: rgba(248, 164, 91, 0.16);
+  --accent-warn: #FBBF3E;
+  --accent-warn-soft: rgba(251, 191, 62, 0.16);
+  --accent-danger: #F87171;
+  --accent-danger-soft: rgba(248, 113, 113, 0.16);
+  --accent-lime: #8FD14F;
+
+  /* Nutrition & Hydration Tokens */
+  --macro-carbs: #8FD14F;
+  --macro-carbs-soft: rgba(143, 209, 79, 0.16);
+  --macro-protein: #FBBF3E;
+  --macro-protein-soft: rgba(251, 191, 62, 0.16);
+  --macro-fat: #C0A8FF;
+  --macro-fat-soft: rgba(192, 168, 255, 0.16);
+  --water-blue: #6678FF;
+  --water-soft: rgba(102, 120, 255, 0.16);
+
+  /* Elevation Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.52);
+  --shadow-hero: 0 16px 36px rgba(50, 68, 216, 0.38);
+
+  /* Chart & Ring Helpers */
+  --ring-track: #28314B;
+  --chart-grid: #28314B;
+  --backdrop-overlay: rgba(6, 8, 14, 0.68);
+}
