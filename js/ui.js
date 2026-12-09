@@ -475,7 +475,7 @@
         '</div>' +
         '<div class="macro-mini-val tabular-nums">' +
           '<strong>' + formatGrams(consumed) + '</strong>' +
-          '<span class="text-muted" style="font-size:0.78rem;font-weight:600;"> / ' + formatGrams(target) + ' g</span>' +
+          '<span class="macro-mini-target text-muted" style="font-size:0.78rem;font-weight:600;"> / ' + formatGrams(target) + ' g</span>' +
         '</div>' +
         '<div class="macro-mini-track" role="progressbar" aria-label="' + escapeHtml(opts.label) + '" aria-valuenow="' + consumed + '" aria-valuemin="0" aria-valuemax="' + target + '">' +
           '<div class="macro-mini-fill ' + escapeHtml(opts.macroClass) + '" style="width:' + pct + '%;"></div>' +
@@ -626,7 +626,7 @@
           '<h1 class="dash-greeting-title">' + escapeHtml(greetingText) + '</h1>' +
         '</div>' +
         '<div class="dash-greeting-actions">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-view="scan">' +
+          '<button type="button" class="btn btn-primary btn-sm dash-scan-cta" data-view="scan">' +
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v2M16 20h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>' +
             '<span>Scan Photo</span>' +
           '</button>' +
@@ -653,13 +653,13 @@
               '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>' +
             '</button>' +
             '<span class="date-nav-label" style="min-width:auto;">' + escapeHtml(monthYearLabel) + '</span>' +
+            '<button type="button" class="btn-icon" data-action="week-next" aria-label="Next week" title="Next week">' +
+              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
+            '</button>' +
           '</div>' +
           '<div class="date-nav-right">' +
             '<button type="button" class="btn btn-secondary btn-sm" data-action="date-today"' + (isToday ? ' disabled' : '') + '>Today</button>' +
             '<input type="date" id="dashboard-date-input" class="input date-picker-input" value="' + escapeHtml(selectedDateKey) + '" aria-label="Jump to date">' +
-            '<button type="button" class="btn-icon" data-action="week-next" aria-label="Next week" title="Next week">' +
-              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' +
-            '</button>' +
           '</div>' +
         '</div>' +
         '<div class="week-strip">' + weekPillsHtml + '</div>' +
@@ -718,7 +718,7 @@
               '</div>' +
               '<span class="badge badge-neutral tabular-nums">' + waterMl + ' / ' + waterTarget + ' ml</span>' +
             '</div>' +
-            '<div class="water-glasses-row" aria-label="Quick glass selector (' + totalGlasses + ' glasses target)">' +
+            '<div class="water-glasses-row" style="--water-glass-count:' + totalGlasses + ';" aria-label="Quick glass selector (' + totalGlasses + ' glasses target)">' +
               waterGlassesHtml +
             '</div>' +
             '<div class="water-controls-row">' +
@@ -1582,9 +1582,19 @@
   }
 
   function closeModal(modalId) {
-    var modal = global.document.getElementById(modalId);
+    var doc = global.document;
+    var modal = doc.getElementById(modalId);
     if (!modal) return;
     modal.classList.add('hidden');
+    var active = doc.activeElement;
+    if (active && typeof active.blur === 'function') {
+      var mobileNav = doc.getElementById('mobile-nav');
+      var inModal = typeof modal.contains === 'function' && modal.contains(active);
+      var inMobileNav = mobileNav && typeof mobileNav.contains === 'function' && mobileNav.contains(active);
+      if (inModal || inMobileNav) {
+        active.blur();
+      }
+    }
     modal.setAttribute('aria-hidden', 'true');
   }
 
